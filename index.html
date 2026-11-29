@@ -1,0 +1,2330 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emir İkinci | Oyun & Uygulama Stüdyosu</title>
+    <style>
+        :root {
+            --bg-dark: #070b14;
+            --bg-card: rgba(15, 23, 42, 0.88);
+            --bg-soft: rgba(30, 41, 59, 0.92);
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --emerald: #10b981;
+            --amber: #f59e0b;
+            --rose: #f43f5e;
+            --purple: #8b5cf6;
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --border: rgba(148, 163, 184, 0.22);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .bg-scenery {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background-size: cover;
+            background-position: center;
+            transition: background-image 1.2s ease-in-out, transform 12s ease;
+            transform: scale(1.03);
+        }
+
+        .bg-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: linear-gradient(180deg, rgba(7, 11, 20, 0.78) 0%, rgba(7, 11, 20, 0.88) 60%, rgba(7, 11, 20, 0.96) 100%);
+            backdrop-filter: blur(3px);
+        }
+
+        header {
+            background: rgba(7, 11, 20, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 0.9rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            background: linear-gradient(90deg, #60a5fa, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .city-pill {
+            background: rgba(30, 41, 59, 0.85);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 0.35rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            margin-left: 1.2rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: color 0.2s;
+        }
+
+        nav a:hover { color: #ffffff; }
+
+        .hero {
+            text-align: center;
+            padding: 3.8rem 5% 2.8rem;
+        }
+
+        .hero h1 {
+            font-size: 2.55rem;
+            font-weight: 800;
+            margin-bottom: 0.8rem;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.6);
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            max-width: 650px;
+            margin: 0 auto 1.8rem;
+            font-size: 1.05rem;
+        }
+
+        .filter-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 0.7rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: var(--bg-card);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 0.6rem 1.35rem;
+            border-radius: 999px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1.5rem 5% 4.5rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: transform 0.25s, border-color 0.25s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+        }
+
+        .card-banner {
+            height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: 800;
+            position: relative;
+        }
+
+        .banner-sos { background: linear-gradient(135deg, rgba(29,78,216,0.92), rgba(15,23,42,0.95)); }
+        .banner-fetih { background: linear-gradient(135deg, rgba(217,119,6,0.92), rgba(15,23,42,0.95)); }
+        .banner-jandarma { background: linear-gradient(135deg, rgba(4,120,87,0.92), rgba(15,23,42,0.95)); }
+        .banner-simturk { background: linear-gradient(135deg, rgba(185,28,28,0.92), rgba(15,23,42,0.95)); }
+        .banner-butce { background: linear-gradient(135deg, rgba(109,40,217,0.92), rgba(15,23,42,0.95)); }
+
+        .badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(7, 11, 20, 0.78);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .card-body {
+            padding: 1.4rem;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .card-title {
+            font-size: 1.22rem;
+            margin-bottom: 0.45rem;
+        }
+
+        .card-desc {
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            margin-bottom: 1.3rem;
+            flex-grow: 1;
+        }
+
+        .btn {
+            display: inline-block;
+            width: 100%;
+            text-align: center;
+            padding: 0.75rem 1rem;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary { background: var(--accent); color: #ffffff; }
+        .btn-primary:hover { background: var(--accent-hover); }
+        .btn-success { background: var(--emerald); color: #022c22; }
+        .btn-success:hover { filter: brightness(1.08); }
+        .btn-amber { background: var(--amber); color: #090d16; }
+        .btn-amber:hover { filter: brightness(1.08); }
+        .btn-purple { background: var(--purple); color: #ffffff; }
+        .btn-purple:hover { filter: brightness(1.08); }
+        .btn-danger { background: var(--rose); color: #ffffff; }
+        .btn-danger:hover { filter: brightness(1.08); }
+        .btn-outline {
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+        }
+        .btn-outline:hover { background: rgba(255, 255, 255, 0.1); }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(4, 7, 15, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+            padding: 0.8rem;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background: rgba(15, 23, 42, 0.96);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 1.4rem;
+            max-width: 560px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.7);
+            max-height: 94vh;
+            overflow-y: auto;
+        }
+
+        .modal-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.8rem;
+        }
+
+        .icon-btn {
+            background: var(--bg-soft);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 0.4rem 0.75rem;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .icon-btn:hover { border-color: var(--accent); }
+
+        .close-modal {
+            font-size: 1.5rem;
+            line-height: 1;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 0 6px;
+        }
+
+        .menu-section {
+            text-align: left;
+            margin-top: 0.7rem;
+        }
+
+        .menu-label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 0.35rem;
+            display: block;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .option-row {
+            display: flex;
+            gap: 0.45rem;
+            margin-bottom: 0.85rem;
+            flex-wrap: wrap;
+        }
+
+        .opt-btn {
+            flex: 1;
+            min-width: 85px;
+            padding: 0.55rem 0.4rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg-soft);
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+
+        .opt-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #ffffff;
+        }
+
+        .opt-btn.active-green {
+            background: var(--emerald);
+            border-color: var(--emerald);
+            color: #022c22;
+        }
+
+        .opt-btn.active-amber {
+            background: var(--amber);
+            border-color: var(--amber);
+            color: #090d16;
+        }
+
+        select.city-select, input.app-input {
+            width: 100%;
+            padding: 0.6rem;
+            border-radius: 10px;
+            background: var(--bg-soft);
+            color: #ffffff;
+            border: 1px solid var(--border);
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            outline: none;
+        }
+
+        .sos-hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-soft);
+            padding: 0.65rem 0.9rem;
+            border-radius: 12px;
+            margin: 0.7rem 0;
+            font-size: 0.9rem;
+        }
+
+        .letter-select button {
+            padding: 6px 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: #0f172a;
+            color: #ffffff;
+            font-weight: 800;
+            cursor: pointer;
+            margin-left: 4px;
+        }
+
+        .letter-select button.active {
+            background: var(--amber);
+            border-color: var(--amber);
+            color: #090d16;
+        }
+
+        .letter-select button.locked {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .sos-scores {
+            display: flex;
+            justify-content: space-around;
+            background: rgba(255,255,255,0.04);
+            padding: 0.5rem;
+            border-radius: 10px;
+            margin-bottom: 0.6rem;
+            font-size: 0.95rem;
+        }
+
+        .sos-status {
+            min-height: 1.4rem;
+            margin-bottom: 0.6rem;
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #34d399;
+        }
+
+        .sos-board {
+            display: grid;
+            gap: 5px;
+            max-width: 340px;
+            margin: 0 auto 1rem;
+        }
+
+        .sos-cell {
+            aspect-ratio: 1;
+            background: var(--bg-soft);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-weight: 800;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .sos-cell:hover { border-color: var(--accent); }
+        .sos-cell.highlight-p1 {
+            background: rgba(16, 185, 129, 0.35);
+            border-color: var(--emerald);
+            color: #6ee7b7;
+        }
+        .sos-cell.highlight-p2 {
+            background: rgba(244, 63, 94, 0.35);
+            border-color: var(--rose);
+            color: #fda4af;
+        }
+
+        .conquest-scoreboard {
+            display: flex;
+            gap: 0.4rem;
+            justify-content: space-between;
+            margin-bottom: 0.65rem;
+            flex-wrap: wrap;
+        }
+
+        .player-pill {
+            flex: 1;
+            min-width: 110px;
+            background: var(--bg-soft);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.45rem 0.6rem;
+            font-size: 0.82rem;
+            text-align: left;
+            transition: transform 0.15s, border-color 0.2s;
+        }
+
+        .player-pill.active-turn {
+            border-color: #ffffff;
+            transform: scale(1.02);
+            box-shadow: 0 0 12px rgba(255,255,255,0.18);
+        }
+
+        .player-pill.eliminated {
+            opacity: 0.4;
+            text-decoration: line-through;
+        }
+
+        .map-grid {
+            display: grid;
+            gap: 6px;
+            margin: 0.6rem 0 0.8rem;
+        }
+
+        .territory-tile {
+            background: var(--bg-soft);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            padding: 0.55rem 0.35rem;
+            cursor: pointer;
+            transition: all 0.18s;
+            position: relative;
+            min-height: 64px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .territory-tile:hover { transform: translateY(-2px); }
+        .territory-tile.attackable {
+            box-shadow: 0 0 0 2px #fbbf24;
+            animation: pulseTile 1.4s infinite;
+        }
+
+        @keyframes pulseTile {
+            0%, 100% { box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.9); }
+            50% { box-shadow: 0 0 12px 3px rgba(251, 191, 36, 0.45); }
+        }
+
+        .tile-name {
+            font-size: 0.78rem;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .tile-meta {
+            font-size: 0.7rem;
+            opacity: 0.9;
+            margin-top: 2px;
+        }
+
+        .owner-0 { background: rgba(51, 65, 85, 0.65); border-color: #64748b; }
+        .owner-1 { background: rgba(16, 185, 129, 0.3); border-color: #10b981; }
+        .owner-2 { background: rgba(244, 63, 94, 0.3); border-color: #f43f5e; }
+        .owner-3 { background: rgba(59, 130, 246, 0.3); border-color: #3b82f6; }
+
+        .quiz-box {
+            background: #0b1120;
+            border: 1px solid var(--amber);
+            border-radius: 14px;
+            padding: 1rem;
+            margin-top: 0.5rem;
+            text-align: left;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: var(--amber);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .timer-badge {
+            background: rgba(245, 158, 11, 0.2);
+            border: 1px solid var(--amber);
+            padding: 2px 10px;
+            border-radius: 999px;
+            color: #fde68a;
+        }
+
+        .quiz-question {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 0.8rem;
+            color: #ffffff;
+        }
+
+        .quiz-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .quiz-opt-btn {
+            background: var(--bg-soft);
+            border: 1px solid var(--border);
+            color: #f8fafc;
+            padding: 0.65rem 0.6rem;
+            border-radius: 9px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.15s;
+        }
+
+        .quiz-opt-btn:hover:not(:disabled) {
+            border-color: var(--amber);
+            background: rgba(245, 158, 11, 0.15);
+        }
+
+        .quiz-opt-btn.correct {
+            background: rgba(16, 185, 129, 0.45) !important;
+            border-color: #10b981 !important;
+        }
+
+        .quiz-opt-btn.wrong {
+            background: rgba(244, 63, 94, 0.45) !important;
+            border-color: #f43f5e !important;
+        }
+
+        .quiz-opt-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .joker-bar {
+            display: flex;
+            gap: 0.4rem;
+            justify-content: space-between;
+        }
+
+        .joker-btn {
+            flex: 1;
+            background: rgba(139, 92, 246, 0.2);
+            border: 1px solid rgba(139, 92, 246, 0.5);
+            color: #ddd6fe;
+            padding: 0.45rem 0.3rem;
+            border-radius: 8px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .joker-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        /* 3D Canvas & Kontrol Panelleri */
+        .sim-canvas {
+            width: 100%;
+            height: 240px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            background: #060a13;
+            display: block;
+            margin: 0.65rem 0;
+        }
+
+        .hud-strip {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.45rem;
+            margin-bottom: 0.65rem;
+        }
+
+        .hud-box {
+            background: var(--bg-soft);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.45rem;
+            font-size: 0.8rem;
+        }
+
+        .hud-box strong {
+            display: block;
+            font-size: 0.98rem;
+            color: #ffffff;
+        }
+
+        .action-row-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.45rem;
+            margin-bottom: 0.65rem;
+        }
+
+        .log-box {
+            background: #090e1a;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.65rem;
+            text-align: left;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            max-height: 110px;
+            overflow-y: auto;
+        }
+
+        .tx-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-soft);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 0.5rem 0.7rem;
+            margin-bottom: 0.4rem;
+            font-size: 0.85rem;
+            text-align: left;
+        }
+
+        .game-footer-btns {
+            display: flex;
+            gap: 0.6rem;
+            margin-top: 0.7rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 1.8rem 5%;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            background: rgba(7, 11, 20, 0.8);
+        }
+
+        @media (max-width: 600px) {
+            .hero h1 { font-size: 1.95rem; }
+            nav { display: none; }
+            .quiz-options { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-scenery" id="bgScenery"></div>
+    <div class="bg-overlay"></div>
+
+    <header>
+        <div class="logo">EMİR İKİNCİ | STÜDYO</div>
+        <div class="header-controls">
+            <button class="city-pill" id="cityBadge" onclick="nextCityScenery()" title="Manzarayı Değiştir">📍 İstanbul</button>
+            <nav>
+                <a href="#projeler">Projeler</a>
+                <a href="#hakkimda">Hakkımda</a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <h1>Oyun & Uygulama Merkezi</h1>
+        <p>3D simülasyonlar, strateji oyunları ve günlük finans uygulamalarını tarayıcı üzerinden anında dene.</p>
+        <div class="filter-buttons">
+            <button class="filter-btn active" onclick="filterProjects('all', this)">Tümü</button>
+            <button class="filter-btn" onclick="filterProjects('oyun', this)">Oyunlar</button>
+            <button class="filter-btn" onclick="filterProjects('uygulama', this)">Uygulamalar</button>
+        </div>
+    </section>
+
+    <main class="container" id="projeler">
+        <div class="grid">
+            <!-- 1. JANDARMA KNP VE DEVRİYE (3D) -->
+            <div class="card" data-category="oyun">
+                <div class="card-banner banner-jandarma">
+                    <span class="badge">3D SİMÜLASYON</span>
+                    🛡️
+                </div>
+                <div class="card-body">
+                    <h3 class="card-title">Jandarma KNP ve Devriye (3D)</h3>
+                    <p class="card-desc">3D kontrol noktası sahnesinde Cobra II ve devriye birimleriyle araç durdurma, K9/kimlik kontrolü ve takip operasyonlarını yönet.</p>
+                    <button class="btn btn-success" onclick="openJandarmaModal()">3D Sahneyi Başlat</button>
+                </div>
+            </div>
+
+            <!-- 2. SİMTÜRK (3D 7 BÖLGE) -->
+            <div class="card" data-category="oyun">
+                <div class="card-banner banner-simturk">
+                    <span class="badge">3D STRATEJİ</span>
+                    🇹🇷
+                </div>
+                <div class="card-body">
+                    <h3 class="card-title">SimTürk: 3D Bölge Yönetimi</h3>
+                    <p class="card-desc">3D yükseltili 7 bölge haritası, sınır kapısı gümrük geliri, bakanlık yatırımları ve haftalık bütçe dengesiyle ulusal yönetim.</p>
+                    <button class="btn btn-danger" onclick="openSimturkModal()">3D Haritayı Aç</button>
+                </div>
+            </div>
+
+            <!-- 3. BİL VE FETHET -->
+            <div class="card" data-category="oyun">
+                <div class="card-banner banner-fetih">
+                    <span class="badge">BİLGİ & STRATEJİ</span>
+                    🏰
+                </div>
+                <div class="card-body">
+                    <h3 class="card-title">Bil ve Fethet</h3>
+                    <p class="card-desc">Türkiye 7 Bölge veya 12 Kaleli haritada soruları doğru bil, jokerlerini kullan ve rakip başkentleri düşürerek haritaya hükmet.</p>
+                    <button class="btn btn-amber" onclick="openConquestModal()">Haritaya Gir ve Fethet</button>
+                </div>
+            </div>
+
+            <!-- 4. SOS ARENA -->
+            <div class="card" data-category="oyun">
+                <div class="card-banner banner-sos">
+                    <span class="badge">WEB OYUNU</span>
+                    SOS
+                </div>
+                <div class="card-body">
+                    <h3 class="card-title">SOS Arena (Türkiye Özel)</h3>
+                    <p class="card-desc">S veya O harfini seç (yapay zekada harf kilitli), düşük/orta/yüksek zorluk ve 5x5 / 7x7 / 9x9 tahtalarla oyna.</p>
+                    <button class="btn btn-primary" onclick="openSosModal()">Menüyü Aç ve Oyna</button>
+                </div>
+            </div>
+
+            <!-- 5. BÜTÇEM CEBİMDE (AKTİF UYGULAMA) -->
+            <div class="card" data-category="uygulama">
+                <div class="card-banner banner-butce">
+                    <span class="badge">AKTİF UYGULAMA</span>
+                    💳
+                </div>
+                <div class="card-body">
+                    <h3 class="card-title">Bütçem Cebimde</h3>
+                    <p class="card-desc">Gelir ve giderlerini anlık kaydedebileceğin, net bakiyeni ve harcama kalemlerini takip edebileceğin kişisel bütçe uygulaması.</p>
+                    <button class="btn btn-purple" onclick="openBudgetModal()">Uygulamayı Aç</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- MODAL A: JANDARMA KNP VE DEVRİYE (3D)      -->
+    <!-- ========================================== -->
+    <div class="modal" id="jandarmaModal">
+        <div class="modal-content">
+            <div class="modal-top-bar">
+                <div style="display:flex; gap:0.4rem;">
+                    <button class="icon-btn music-sync-btn" onclick="toggleMusic()">🔇 Müzik Kapalı</button>
+                    <button class="icon-btn sfx-sync-btn" onclick="toggleSfx()">🔊 Efekt</button>
+                </div>
+                <span class="close-modal" onclick="closeJandarmaModal()">&times;</span>
+            </div>
+
+            <h3>🛡️ Jandarma KNP ve Devriye (3D)</h3>
+            <p style="font-size:0.82rem; color:var(--text-muted);">Cobra II kontrol noktasında yaklaşan araçları incele ve karar ver</p>
+
+            <div class="hud-strip">
+                <div class="hud-box"><span>Asayiş Puanı</span><strong id="jndScore">100</strong></div>
+                <div class="hud-box"><span>Kontrol Edilen</span><strong id="jndCount">0</strong></div>
+                <div class="hud-box"><span>Birim</span><strong id="jndUnit">Cobra II + K9</strong></div>
+            </div>
+
+            <canvas id="jndCanvas3D" class="sim-canvas" width="500" height="240"></canvas>
+
+            <div class="action-row-3">
+                <button class="btn btn-success" onclick="jndAction('allow')">✅ Geçiş İzni</button>
+                <button class="btn btn-amber" onclick="jndAction('inspect')">🐕 K9 / Arama</button>
+                <button class="btn btn-danger" onclick="jndAction('pursue')">🚨 Takip / Müdahale</button>
+            </div>
+
+            <div class="log-box" id="jndLog">KNP hattı aktif. Telsiz kanalı açık, ilk araç kontrol noktasına yaklaşıyor.</div>
+
+            <div class="game-footer-btns">
+                <button class="btn btn-outline" onclick="jndReset()">↻ Vardiyayı Sıfırla</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL B: SİMTÜRK (3D 7 BÖLGE)              -->
+    <!-- ========================================== -->
+    <div class="modal" id="simturkModal">
+        <div class="modal-content">
+            <div class="modal-top-bar">
+                <div style="display:flex; gap:0.4rem;">
+                    <button class="icon-btn music-sync-btn" onclick="toggleMusic()">🔇 Müzik Kapalı</button>
+                    <button class="icon-btn sfx-sync-btn" onclick="toggleSfx()">🔊 Efekt</button>
+                </div>
+                <span class="close-modal" onclick="closeSimturkModal()">&times;</span>
+            </div>
+
+            <h3>🇹🇷 SimTürk: 3D 7 Bölge Yönetimi</h3>
+            <p style="font-size:0.82rem; color:var(--text-muted);">3D bölge blokuna tıkla ve gümrük, bakanlık veya altyapı yatırımı yap</p>
+
+            <div class="hud-strip">
+                <div class="hud-box"><span>Hafta</span><strong id="stWeek">1. Hafta</strong></div>
+                <div class="hud-box"><span>Hazine</span><strong id="stBudget">₺250M</strong></div>
+                <div class="hud-box"><span>Halk Desteği</span><strong id="stSupport">%64</strong></div>
+            </div>
+
+            <canvas id="simturkCanvas3D" class="sim-canvas" width="500" height="240"></canvas>
+
+            <div class="action-row-3">
+                <button class="btn btn-primary" onclick="stInvest('border')">🚧 Sınır / Gümrük</button>
+                <button class="btn btn-success" onclick="stInvest('ministry')">🏛️ Bakanlık Yatırımı</button>
+                <button class="btn btn-amber" onclick="stNextWeek()">⏭ Sonraki Hafta</button>
+            </div>
+
+            <div class="log-box" id="stLog">7 bölge haritası 3D olarak yüklendi. Seçili bölge için yatırım yapabilir veya haftayı ilerletebilirsin.</div>
+
+            <div class="game-footer-btns">
+                <button class="btn btn-outline" onclick="stReset()">↻ Yeni Yönetim</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL C: BÜTÇEM CEBİMDE (AKTİF UYGULAMA)   -->
+    <!-- ========================================== -->
+    <div class="modal" id="budgetModal">
+        <div class="modal-content">
+            <div class="modal-top-bar">
+                <div style="display:flex; gap:0.4rem;">
+                    <button class="icon-btn music-sync-btn" onclick="toggleMusic()">🔇 Müzik Kapalı</button>
+                </div>
+                <span class="close-modal" onclick="closeBudgetModal()">&times;</span>
+            </div>
+
+            <h3>💳 Bütçem Cebimde</h3>
+            <p style="font-size:0.82rem; color:var(--text-muted);">Gelir ve giderlerini ekle, net durumunu anlık gör</p>
+
+            <div class="hud-strip">
+                <div class="hud-box"><span>Net Bakiye</span><strong id="bgBalance" style="color:#34d399;">₺0</strong></div>
+                <div class="hud-box"><span>Toplam Gelir</span><strong id="bgIncome" style="color:#60a5fa;">₺0</strong></div>
+                <div class="hud-box"><span>Toplam Gider</span><strong id="bgExpense" style="color:#fda4af;">₺0</strong></div>
+            </div>
+
+            <div class="menu-section">
+                <span class="menu-label">İşlem Türü & Açıklama</span>
+                <div class="option-row">
+                    <button class="opt-btn active-green" id="bgTypeIncome" onclick="setBudgetType('income')">+ Gelir</button>
+                    <button class="opt-btn" id="bgTypeExpense" onclick="setBudgetType('expense')">- Gider</button>
+                </div>
+                <input type="text" id="bgTitleInput" class="app-input" placeholder="Açıklama (ör. Maaş, Yakıt, Market)">
+                <input type="number" id="bgAmountInput" class="app-input" placeholder="Tutar (TL)">
+                <button class="btn btn-purple" onclick="addBudgetItem()">Kaydı Ekle</button>
+            </div>
+
+            <div style="margin-top:0.85rem; max-height:150px; overflow-y:auto;" id="bgList"></div>
+
+            <div class="game-footer-btns">
+                <button class="btn btn-outline" onclick="clearBudgetItems()">Tüm Kayıtları Temizle</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 1: BİL VE FETHET                     -->
+    <!-- ========================================== -->
+    <div class="modal" id="conquestModal">
+        <div class="modal-content">
+            <div class="modal-top-bar">
+                <div style="display:flex; gap:0.4rem;">
+                    <button class="icon-btn music-sync-btn" onclick="toggleMusic()">🔇 Müzik Kapalı</button>
+                    <button class="icon-btn sfx-sync-btn" onclick="toggleSfx()">🔊 Efekt</button>
+                </div>
+                <span class="close-modal" onclick="closeConquestModal()">&times;</span>
+            </div>
+
+            <div id="conquestMenuScreen">
+                <h2 style="margin-bottom:0.2rem;">🏰 Bil ve Fethet</h2>
+                <p style="color:var(--text-muted); font-size:0.85rem;">Komşu topraklara saldır, soruları bil ve rakip başkentleri fethet!</p>
+
+                <div class="menu-section">
+                    <span class="menu-label">1. Harita Seçimi</span>
+                    <div class="option-row">
+                        <button class="opt-btn active-amber" id="cqMapTurkey" onclick="setCqMap('turkey')">Türkiye (7 Bölge)</button>
+                        <button class="opt-btn" id="cqMapCastles" onclick="setCqMap('castles')">12 Kale Haritası</button>
+                    </div>
+
+                    <span class="menu-label">2. Oyuncu Modu</span>
+                    <div class="option-row">
+                        <button class="opt-btn active" id="cqModeBot2" onclick="setCqMode('bot2')">1v1 Yapay Zeka</button>
+                        <button class="opt-btn" id="cqModeBot3" onclick="setCqMode('bot3')">3'lü Savaş (2 Bot)</button>
+                        <button class="opt-btn" id="cqModePvp" onclick="setCqMode('pvp')">2 Oyuncu</button>
+                    </div>
+
+                    <div id="cqDiffSection">
+                        <span class="menu-label">3. Yapay Zeka Bilgi Seviyesi</span>
+                        <div class="option-row">
+                            <button class="opt-btn" id="cqDiffLow" onclick="setCqDiff('low')">Düşük</button>
+                            <button class="opt-btn active" id="cqDiffMedium" onclick="setCqDiff('medium')">Orta</button>
+                            <button class="opt-btn" id="cqDiffHigh" onclick="setCqDiff('high')">Yüksek</button>
+                        </div>
+                    </div>
+
+                    <span class="menu-label">4. Soru Kategorisi</span>
+                    <select class="city-select" id="cqCategorySelect">
+                        <option value="all">Karışık (Tarih, Coğrafya, Genel Kültür, Bilim, Spor)</option>
+                        <option value="tarih">Türk Tarihi</option>
+                        <option value="cografya">Türkiye Coğrafyası</option>
+                        <option value="genel">Genel Kültür & Bilim</option>
+                        <option value="spor">Spor & Sinema</option>
+                    </select>
+                </div>
+
+                <button class="btn btn-amber" style="font-size:1.05rem; padding:0.85rem;" onclick="startConquestGame()">Fethe Başla ⚔️</button>
+            </div>
+
+            <div id="conquestPlayScreen" style="display:none;">
+                <div class="conquest-scoreboard" id="cqScoreboard"></div>
+                <div class="sos-status" id="cqStatusText" style="color:#fbbf24;">Sıra sende! Parlayan komşu bir bölgeye tıkla.</div>
+
+                <div class="map-grid" id="cqMapGrid"></div>
+
+                <div class="quiz-box" id="cqQuizBox" style="display:none;">
+                    <div class="quiz-header">
+                        <span id="cqQuizTargetLabel">Hedef: İç Anadolu</span>
+                        <span class="timer-badge" id="cqTimerText">⏱ 15 sn</span>
+                    </div>
+                    <div class="quiz-question" id="cqQuestionText">Soru yükleniyor...</div>
+                    <div class="quiz-options" id="cqOptionsGrid"></div>
+                    <div class="joker-bar" id="cqJokerBar">
+                        <button class="joker-btn" id="joker50" onclick="useJoker50()">%50 Yarı Yarıya</button>
+                        <button class="joker-btn" id="jokerTime" onclick="useJokerTime()">+10 Saniye</button>
+                        <button class="joker-btn" id="jokerDouble" onclick="useJokerDouble()">⚔️ 2x Saldırı</button>
+                    </div>
+                </div>
+
+                <div class="game-footer-btns">
+                    <button class="btn btn-outline" onclick="backToConquestMenu()">⚙ Ayarlar / Menü</button>
+                    <button class="btn btn-primary" onclick="startConquestGame()">↻ Yeni Harita</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 2: SOS ARENA                         -->
+    <!-- ========================================== -->
+    <div class="modal" id="sosModal">
+        <div class="modal-content">
+            <div class="modal-top-bar">
+                <div style="display:flex; gap:0.4rem;">
+                    <button class="icon-btn music-sync-btn" onclick="toggleMusic()">🔇 Müzik Kapalı</button>
+                    <button class="icon-btn sfx-sync-btn" onclick="toggleSfx()">🔊 Efekt</button>
+                </div>
+                <span class="close-modal" onclick="closeSosModal()">&times;</span>
+            </div>
+
+            <div id="sosMenuScreen">
+                <h2 style="margin-bottom:0.2rem;">SOS Arena</h2>
+                <p style="color:var(--text-muted); font-size:0.85rem;">Oyun ayarlarını seç ve maça başla</p>
+
+                <div class="menu-section">
+                    <span class="menu-label">1. Harf Seçimin (S mi O mu?)</span>
+                    <div class="option-row">
+                        <button class="opt-btn active-green" id="prefS" onclick="setPreferredLetter('S')">Sen: S (Bot: O)</button>
+                        <button class="opt-btn" id="prefO" onclick="setPreferredLetter('O')">Sen: O (Bot: S)</button>
+                    </div>
+
+                    <span class="menu-label">2. Oyun Modu</span>
+                    <div class="option-row">
+                        <button class="opt-btn active" id="modeBot" onclick="setGameMode('bot')">Yapay Zeka</button>
+                        <button class="opt-btn" id="modePvp" onclick="setGameMode('pvp')">2 Oyuncu</button>
+                    </div>
+
+                    <div id="difficultySection">
+                        <span class="menu-label">3. Yapay Zeka Zorluk Seviyesi</span>
+                        <div class="option-row">
+                            <button class="opt-btn" id="diffLow" onclick="setDifficulty('low')">Düşük</button>
+                            <button class="opt-btn active" id="diffMedium" onclick="setDifficulty('medium')">Orta</button>
+                            <button class="opt-btn" id="diffHigh" onclick="setDifficulty('high')">Yüksek</button>
+                        </div>
+                    </div>
+
+                    <span class="menu-label">4. Tahta Boyutu</span>
+                    <div class="option-row">
+                        <button class="opt-btn active" id="size5" onclick="setBoardSize(5)">5 x 5</button>
+                        <button class="opt-btn" id="size7" onclick="setBoardSize(7)">7 x 7</button>
+                        <button class="opt-btn" id="size9" onclick="setBoardSize(9)">9 x 9</button>
+                    </div>
+
+                    <span class="menu-label">5. Arka Plan Şehir Manzarası</span>
+                    <select class="city-select" id="citySelector" onchange="selectCityFromMenu(this.value)">
+                        <option value="auto">Otomatik Gezinti (Tüm Şehirler)</option>
+                        <option value="0">İstanbul — Boğaz Manzarası</option>
+                        <option value="1">Nevşehir — Kapadokya Balonlar</option>
+                        <option value="2">Mardin — Tarihi Taş Evler</option>
+                        <option value="3">Van — Akdamar & Van Gölü</option>
+                        <option value="4">Elazığ — Harput Kalesi</option>
+                    </select>
+                </div>
+
+                <button class="btn btn-success" style="font-size:1.05rem; padding:0.85rem;" onclick="startGameFromMenu()">Oyuna Başla ▶</button>
+            </div>
+
+            <div id="sosPlayScreen" style="display:none;">
+                <div class="sos-hud">
+                    <span id="turnText">Sıra: <strong>Sen</strong></span>
+                    <div class="letter-select">
+                        <button id="btnS" class="active" onclick="selectLetter('S')">S</button>
+                        <button id="btnO" onclick="selectLetter('O')">O</button>
+                    </div>
+                </div>
+
+                <div class="sos-scores">
+                    <span><strong id="p1Label">Sen</strong>: <strong id="score1">0</strong></span>
+                    <span><strong id="p2Label">Yapay Zeka</strong>: <strong id="score2">0</strong></span>
+                </div>
+
+                <div class="sos-status" id="sosStatus"></div>
+                <div class="sos-board" id="sosBoard"></div>
+
+                <div class="game-footer-btns">
+                    <button class="btn btn-outline" onclick="backToMenu()">⚙ Ayarlar / Menü</button>
+                    <button class="btn btn-primary" onclick="initSos()">↻ Yeniden Başlat</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer id="hakkimda">
+        <p>© 2026 Emir İkinci — Oyun & Uygulama Portföyü</p>
+    </footer>
+
+    <script>
+        /* ========================================================= */
+        /* 1. TÜRKİYE ŞEHİR MANZARALARI VE SES SİSTEMİ               */
+        /* ========================================================= */
+        const turkishCities = [
+            { name: "İstanbul", url: "https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=1600&q=80" },
+            { name: "Kapadokya", url: "https://images.unsplash.com/photo-1641128324972-af3212f0f6bd?auto=format&fit=crop&w=1600&q=80" },
+            { name: "Mardin", url: "https://images.unsplash.com/photo-1589561454226-796a8aa89b05?auto=format&fit=crop&w=1600&q=80" },
+            { name: "Van Gölü", url: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1600&q=80" },
+            { name: "Elazığ / Harput", url: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1600&q=80" }
+        ];
+
+        let currentCityIndex = 0;
+        let autoCityMode = true;
+
+        function applyCityScenery(index) {
+            currentCityIndex = index;
+            const city = turkishCities[index];
+            document.getElementById('bgScenery').style.backgroundImage = `url('${city.url}')`;
+            document.getElementById('cityBadge').textContent = `📍 ${city.name}`;
+        }
+
+        function nextCityScenery() {
+            autoCityMode = false;
+            applyCityScenery((currentCityIndex + 1) % turkishCities.length);
+        }
+
+        function selectCityFromMenu(val) {
+            if (val === 'auto') {
+                autoCityMode = true;
+            } else {
+                autoCityMode = false;
+                applyCityScenery(Number(val));
+            }
+        }
+
+        applyCityScenery(0);
+        setInterval(() => {
+            if (autoCityMode) applyCityScenery((currentCityIndex + 1) % turkishCities.length);
+        }, 12000);
+
+        let audioCtx = null;
+        let musicPlaying = false;
+        let sfxEnabled = true;
+        let musicInterval = null;
+        let noteStep = 0;
+        const chillMelody = [261.63, 329.63, 392.00, 493.88, 392.00, 329.63, 293.66, 349.23, 440.00, 349.23];
+
+        function ensureAudioContext() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function playSoftNote(freq, duration = 0.9, volume = 0.032) {
+            if (!musicPlaying) return;
+            ensureAudioContext();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(volume, audioCtx.currentTime + 0.12);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function toggleMusic() {
+            musicPlaying = !musicPlaying;
+            document.querySelectorAll('.music-sync-btn').forEach(btn => {
+                btn.textContent = musicPlaying ? '🎵 Müzik Açık' : '🔇 Müzik Kapalı';
+            });
+            if (musicPlaying) {
+                ensureAudioContext();
+                playSoftNote(chillMelody[0]);
+                musicInterval = setInterval(() => {
+                    noteStep = (noteStep + 1) % chillMelody.length;
+                    playSoftNote(chillMelody[noteStep]);
+                }, 950);
+            } else {
+                clearInterval(musicInterval);
+            }
+        }
+
+        function toggleSfx() {
+            sfxEnabled = !sfxEnabled;
+            document.querySelectorAll('.sfx-sync-btn').forEach(btn => {
+                btn.textContent = sfxEnabled ? '🔊 Efekt' : '🔈 Sessiz';
+            });
+        }
+
+        function playMoveSound(isScore) {
+            if (!sfxEnabled) return;
+            ensureAudioContext();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = isScore ? 'triangle' : 'sine';
+            osc.frequency.setValueAtTime(isScore ? 523.25 : 340, audioCtx.currentTime);
+            if (isScore) osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.09);
+            gain.gain.setValueAtTime(0.07, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (isScore ? 0.25 : 0.12));
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + (isScore ? 0.25 : 0.12));
+        }
+
+        function filterProjects(category, btn) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.card').forEach(card => {
+                card.style.display = (category === 'all' || card.dataset.category === category) ? 'flex' : 'none';
+            });
+        }
+
+        /* ========================================================= */
+        /* A. JANDARMA KNP VE DEVRİYE (3D KANVAS SİMÜLASYON)          */
+        /* ========================================================= */
+        let jndScore = 100;
+        let jndCount = 0;
+        let jndTarget = null;
+        let jndAnimId = null;
+        let jndPhase = 0;
+
+        const jndVehicles = [
+            { plate: "73 ABC 104", type: "Kamyonet", suspicious: false, note: "Evraklar tam, yük normal." },
+            { plate: "47 KNP 882", type: "Ticari Van", suspicious: true, note: "Güzergah dışı gece geçişi ve şüpheli bagaj." },
+            { plate: "23 ELZ 409", type: "Binek Araç", suspicious: false, note: "Aile seyahati, belgeler geçerli." },
+            { plate: "56 SRT 312", type: "Tır", suspicious: true, note: "Kantar/gümrük mührü tutarsızlığı tespit edildi." }
+        ];
+
+        function openJandarmaModal() {
+            document.getElementById('jandarmaModal').style.display = 'flex';
+            if (!jndTarget) jndReset();
+            startJnd3DLoop();
+        }
+
+        function closeJandarmaModal() {
+            cancelAnimationFrame(jndAnimId);
+            document.getElementById('jandarmaModal').style.display = 'none';
+        }
+
+        function jndReset() {
+            jndScore = 100;
+            jndCount = 0;
+            jndPhase = 0;
+            spawnJndVehicle();
+            updateJndHud();
+            document.getElementById('jndLog').textContent = "Yeni vardiya başladı. Cobra II ve K9 timi hazır.";
+        }
+
+        function spawnJndVehicle() {
+            jndTarget = jndVehicles[Math.floor(Math.random() * jndVehicles.length)];
+            jndPhase = 0;
+            appendLog('jndLog', `[KNP] ${jndTarget.plate} (${jndTarget.type}) kontrol noktasına yaklaşıyor.`);
+        }
+
+        function jndAction(action) {
+            if (!jndTarget) return;
+            jndCount++;
+            const sus = jndTarget.suspicious;
+            let msg = "";
+
+            if (action === 'allow') {
+                if (!sus) {
+                    jndScore += 10;
+                    playMoveSound(true);
+                    msg = `✅ ${jndTarget.plate} güvenli geçiş yaptı (+10 puan).`;
+                } else {
+                    jndScore -= 20;
+                    playMoveSound(false);
+                    msg = `⚠️ Şüpheli araç (${jndTarget.plate}) kontrolsüz geçirildi (-20 puan). ${jndTarget.note}`;
+                }
+            } else if (action === 'inspect') {
+                if (sus) {
+                    jndScore += 20;
+                    playMoveSound(true);
+                    msg = `🐕 K9 aramasında ${jndTarget.plate} aracında bulgu yakalandı (+20 puan)!`;
+                } else {
+                    jndScore += 5;
+                    playMoveSound(true);
+                    msg = `🐕 ${jndTarget.plate} temiz çıktı, rutin kontrol tamamlandı (+5 puan).`;
+                }
+            } else if (action === 'pursue') {
+                if (sus) {
+                    jndScore += 25;
+                    playMoveSound(true);
+                    msg = `🚨 Cobra II ve devriye birimi ${jndTarget.plate} aracını durdurdu (+25 puan)!`;
+                } else {
+                    jndScore -= 10;
+                    playMoveSound(false);
+                    msg = `ℹ️ ${jndTarget.plate} masum çıktı, gereksiz müdahale (-10 puan).`;
+                }
+            }
+
+            updateJndHud();
+            appendLog('jndLog', msg);
+            spawnJndVehicle();
+        }
+
+        function updateJndHud() {
+            document.getElementById('jndScore').textContent = jndScore;
+            document.getElementById('jndCount').textContent = jndCount;
+        }
+
+        function startJnd3DLoop() {
+            cancelAnimationFrame(jndAnimId);
+            const canvas = document.getElementById('jndCanvas3D');
+            const ctx = canvas.getContext('2d');
+
+            function project3D(x, y, z, w, h) {
+                const fov = 260;
+                const scale = fov / (fov + z);
+                return {
+                    sx: w * 0.5 + x * scale,
+                    sy: h * 0.42 + y * scale,
+                    scale
+                };
+            }
+
+            function render() {
+                jndPhase += 0.025;
+                const w = canvas.width;
+                const h = canvas.height;
+                ctx.clearRect(0, 0, w, h);
+
+                // Gökyüzü & Ufuk
+                const sky = ctx.createLinearGradient(0, 0, 0, h * 0.45);
+                sky.addColorStop(0, '#0f172a');
+                sky.addColorStop(1, '#1e3a5f');
+                ctx.fillStyle = sky;
+                ctx.fillRect(0, 0, w, h * 0.45);
+
+                // 3D Zemin ve Yol
+                ctx.fillStyle = '#14261c';
+                ctx.fillRect(0, h * 0.42, w, h * 0.58);
+
+                ctx.fillStyle = '#262f3d';
+                ctx.beginPath();
+                ctx.moveTo(w * 0.44, h * 0.42);
+                ctx.lineTo(w * 0.56, h * 0.42);
+                ctx.lineTo(w * 0.92, h);
+                ctx.lineTo(w * 0.08, h);
+                ctx.closePath();
+                ctx.fill();
+
+                // KNP Kontrol Noktası Kemeri
+                const gateL = project3D(-75, 0, 95, w, h);
+                const gateR = project3D(75, 0, 95, w, h);
+                const gateTopL = project3D(-75, -52, 95, w, h);
+                const gateTopR = project3D(75, -52, 95, w, h);
+
+                ctx.strokeStyle = '#10b981';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(gateL.sx, gateL.sy);
+                ctx.lineTo(gateTopL.sx, gateTopL.sy);
+                ctx.lineTo(gateTopR.sx, gateTopR.sy);
+                ctx.lineTo(gateR.sx, gateR.sy);
+                ctx.stroke();
+
+                // 3D Cobra II Zırhlı Araç (Sağ Kenar KNP)
+                const cobra = project3D(55, 8, 120, w, h);
+                const cw = 46 * cobra.scale;
+                const ch = 26 * cobra.scale;
+                ctx.fillStyle = '#1f3a2d';
+                ctx.fillRect(cobra.sx - cw / 2, cobra.sy - ch, cw, ch);
+                ctx.strokeStyle = '#34d399';
+                ctx.strokeRect(cobra.sx - cw / 2, cobra.sy - ch, cw, ch);
+                ctx.fillStyle = '#a7f3d0';
+                ctx.font = 'bold 10px sans-serif';
+                ctx.fillText('COBRA II', cobra.sx - cw / 2 + 3, cobra.sy - ch - 4);
+
+                // Yaklaşan Araç (3D Z ekseninde hareket)
+                const zPos = Math.max(40, 260 - ((jndPhase * 35) % 190));
+                const car = project3D(-12, 8, zPos, w, h);
+                const carW = 54 * car.scale;
+                const carH = 30 * car.scale;
+                ctx.fillStyle = jndTarget && jndTarget.suspicious ? '#991b1b' : '#1d4ed8';
+                ctx.fillRect(car.sx - carW / 2, car.sy - carH, carW, carH);
+                ctx.strokeStyle = '#ffffff';
+                ctx.strokeRect(car.sx - carW / 2, car.sy - carH, carW, carH);
+
+                if (jndTarget) {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 11px sans-serif';
+                    ctx.fillText(jndTarget.plate, car.sx - carW / 2, car.sy - carH - 5);
+                }
+
+                jndAnimId = requestAnimationFrame(render);
+            }
+            render();
+        }
+
+        /* ========================================================= */
+        /* B. SİMTÜRK: 3D 7 BÖLGE YÖNETİMİ                           */
+        /* ========================================================= */
+        let stWeek = 1;
+        let stBudget = 250;
+        let stSupport = 64;
+        let stSelectedIdx = 2;
+        let stAnimId = null;
+        let stAngle = 0;
+
+        const stRegions = [
+            { name: "Marmara", x: -75, y: -35, level: 2, color: "#3b82f6" },
+            { name: "Ege", x: -85, y: 15, level: 1, color: "#10b981" },
+            { name: "İç Anadolu", x: -5, y: -5, level: 2, color: "#f59e0b" },
+            { name: "Akdeniz", x: -15, y: 48, level: 1, color: "#ec4899" },
+            { name: "Karadeniz", x: 15, y: -48, level: 1, color: "#06b6d4" },
+            { name: "Doğu Anadolu", x: 78, y: -15, level: 1, color: "#8b5cf6" },
+            { name: "G.Doğu Anadolu", x: 68, y: 38, level: 1, color: "#ef4444" }
+        ];
+
+        function openSimturkModal() {
+            document.getElementById('simturkModal').style.display = 'flex';
+            updateStHud();
+            startSimturk3DLoop();
+        }
+
+        function closeSimturkModal() {
+            cancelAnimationFrame(stAnimId);
+            document.getElementById('simturkModal').style.display = 'none';
+        }
+
+        function stReset() {
+            stWeek = 1;
+            stBudget = 250;
+            stSupport = 64;
+            stSelectedIdx = 2;
+            stRegions.forEach((r, i) => r.level = (i === 0 || i === 2) ? 2 : 1);
+            updateStHud();
+            document.getElementById('stLog').textContent = "7 bölge sıfırlandı. Yeni yönetim dönemi başladı.";
+        }
+
+        function stInvest(kind) {
+            const reg = stRegions[stSelectedIdx];
+            if (stBudget < 50) {
+                appendLog('stLog', "⚠️ Hazine yetersiz (en az ₺50M gerekli). Haftayı ilerlet.");
+                return;
+            }
+            stBudget -= 50;
+            reg.level++;
+            if (kind === 'border') {
+                stSupport = Math.min(100, stSupport + 4);
+                playMoveSound(true);
+                appendLog('stLog', `🚧 ${reg.name} sınır/gümrük kapasitesi artırıldı (Seviye ${reg.level}).`);
+            } else {
+                stSupport = Math.min(100, stSupport + 7);
+                playMoveSound(true);
+                appendLog('stLog', `🏛️ ${reg.name} bakanlık yatırımı tamamlandı, halk desteği arttı.`);
+            }
+            updateStHud();
+        }
+
+        function stNextWeek() {
+            stWeek++;
+            const income = stRegions.reduce((sum, r) => sum + r.level * 22, 0);
+            stBudget += income;
+            stSupport = Math.max(15, Math.min(100, stSupport + (stRegions[stSelectedIdx].level >= 2 ? 2 : -1)));
+            playMoveSound(false);
+            updateStHud();
+            appendLog('stLog', `📅 ${stWeek}. Hafta: Bölgelerden +₺${income}M gelir sağlandı.`);
+        }
+
+        function updateStHud() {
+            document.getElementById('stWeek').textContent = `${stWeek}. Hafta`;
+            document.getElementById('stBudget').textContent = `₺${stBudget}M`;
+            document.getElementById('stSupport').textContent = `%${stSupport}`;
+        }
+
+        function startSimturk3DLoop() {
+            cancelAnimationFrame(stAnimId);
+            const canvas = document.getElementById('simturkCanvas3D');
+            const ctx = canvas.getContext('2d');
+
+            canvas.onclick = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / rect.width;
+                const scaleY = canvas.height / rect.height;
+                const mx = (e.clientX - rect.left) * scaleX;
+                const my = (e.clientY - rect.top) * scaleY;
+
+                // En yakın 3D bölge merkezini seç
+                let bestIdx = 0;
+                let bestDist = Infinity;
+                stRegions.forEach((r, idx) => {
+                    const p = projectIso(r.x, r.y, 0, canvas.width, canvas.height, stAngle);
+                    const d = Math.hypot(mx - p.sx, my - p.sy);
+                    if (d < bestDist) {
+                        bestDist = d;
+                        bestIdx = idx;
+                    }
+                });
+                stSelectedIdx = bestIdx;
+                appendLog('stLog', `📍 Seçili bölge: ${stRegions[stSelectedIdx].name} (Seviye ${stRegions[stSelectedIdx].level})`);
+            };
+
+            function projectIso(x, y, z, w, h, angle) {
+                const cos = Math.cos(angle);
+                const sin = Math.sin(angle);
+                const rx = x * cos - y * sin;
+                const ry = x * sin + y * cos;
+                return {
+                    sx: w * 0.5 + (rx - ry) * 0.9,
+                    sy: h * 0.56 + (rx + ry) * 0.45 - z
+                };
+            }
+
+            function render() {
+                stAngle += 0.008;
+                const w = canvas.width;
+                const h = canvas.height;
+                ctx.clearRect(0, 0, w, h);
+
+                ctx.fillStyle = '#071324';
+                ctx.fillRect(0, 0, w, h);
+
+                stRegions.forEach((reg, idx) => {
+                    const height3D = 12 + reg.level * 10;
+                    const base = projectIso(reg.x, reg.y, 0, w, h, stAngle);
+                    const top = projectIso(reg.x, reg.y, height3D, w, h, stAngle);
+
+                    // 3D Yükselti Gövdesi
+                    ctx.strokeStyle = idx === stSelectedIdx ? '#fbbf24' : reg.color;
+                    ctx.lineWidth = idx === stSelectedIdx ? 3 : 2;
+                    ctx.beginPath();
+                    ctx.moveTo(base.sx, base.sy);
+                    ctx.lineTo(top.sx, top.sy);
+                    ctx.stroke();
+
+                    // Üst Bölge Küresi/Plakası
+                    ctx.fillStyle = idx === stSelectedIdx ? '#f59e0b' : reg.color;
+                    ctx.beginPath();
+                    ctx.arc(top.sx, top.sy, 11 + reg.level * 2, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 10px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`${reg.name} (S${reg.level})`, top.sx, top.sy - 14);
+                });
+
+                stAnimId = requestAnimationFrame(render);
+            }
+            render();
+        }
+
+        /* ========================================================= */
+        /* C. BÜTÇEM CEBİMDE (AKTİF UYGULAMA)                        */
+        /* ========================================================= */
+        let budgetType = 'income';
+        let budgetItems = [
+            { id: 1, type: 'income', title: 'Aylık Maaş', amount: 45000 },
+            { id: 2, type: 'expense', title: 'Yakıt & Bakım', amount: 4200 }
+        ];
+
+        function openBudgetModal() {
+            document.getElementById('budgetModal').style.display = 'flex';
+            renderBudgetApp();
+        }
+
+        function closeBudgetModal() {
+            document.getElementById('budgetModal').style.display = 'none';
+        }
+
+        function setBudgetType(t) {
+            budgetType = t;
+            document.getElementById('bgTypeIncome').classList.toggle('active-green', t === 'income');
+            document.getElementById('bgTypeExpense').classList.toggle('active-green', t === 'expense');
+        }
+
+        function addBudgetItem() {
+            const title = document.getElementById('bgTitleInput').value.trim() || (budgetType === 'income' ? 'Ek Gelir' : 'Harcama');
+            const amount = Number(document.getElementById('bgAmountInput').value);
+            if (!amount || amount <= 0) return;
+
+            budgetItems.unshift({ id: Date.now(), type: budgetType, title, amount });
+            document.getElementById('bgTitleInput').value = '';
+            document.getElementById('bgAmountInput').value = '';
+            renderBudgetApp();
+        }
+
+        function clearBudgetItems() {
+            budgetItems = [];
+            renderBudgetApp();
+        }
+
+        function renderBudgetApp() {
+            const income = budgetItems.filter(i => i.type === 'income').reduce((s, i) => s + i.amount, 0);
+            const expense = budgetItems.filter(i => i.type === 'expense').reduce((s, i) => s + i.amount, 0);
+            const balance = income - expense;
+
+            document.getElementById('bgIncome').textContent = `₺${income.toLocaleString('tr-TR')}`;
+            document.getElementById('bgExpense').textContent = `₺${expense.toLocaleString('tr-TR')}`;
+            const balEl = document.getElementById('bgBalance');
+            balEl.textContent = `₺${balance.toLocaleString('tr-TR')}`;
+            balEl.style.color = balance >= 0 ? '#34d399' : '#fda4af';
+
+            const listEl = document.getElementById('bgList');
+            listEl.innerHTML = budgetItems.length === 0
+                ? '<div style="color:var(--text-muted); font-size:0.85rem;">Henüz kayıt yok.</div>'
+                : budgetItems.map(item => `
+                    <div class="tx-item">
+                        <span>${item.type === 'income' ? '🟢' : '🔴'} <strong>${item.title}</strong></span>
+                        <span style="color:${item.type === 'income' ? '#34d399' : '#fda4af'}; font-weight:700;">
+                            ${item.type === 'income' ? '+' : '-'}₺${item.amount.toLocaleString('tr-TR')}
+                        </span>
+                    </div>
+                `).join('');
+        }
+
+        function appendLog(elId, text) {
+            const box = document.getElementById(elId);
+            const line = document.createElement('div');
+            line.textContent = text;
+            box.prepend(line);
+        }
+
+        /* ========================================================= */
+        /* 2. BİL VE FETHET OYUN MOTORU                             */
+        /* ========================================================= */
+        const questionBank = [
+            { cat: 'tarih', q: "İstanbul hangi yılda Fatih Sultan Mehmet tarafından fethedilmiştir?", opts: ["1453", "1071", "1299", "1517"], ans: 0 },
+            { cat: 'tarih', q: "Anadolu'nun kapılarını Türklere açan Malazgirt Meydan Muharebesi hangi yıl yapılmıştır?", opts: ["1040", "1071", "1176", "1243"], ans: 1 },
+            { cat: 'tarih', q: "Türkiye Büyük Millet Meclisi (TBMM) hangi tarihte açılmıştır?", opts: ["19 Mayıs 1919", "29 Ekim 1923", "23 Nisan 1920", "30 Ağustos 1922"], ans: 2 },
+            { cat: 'tarih', q: "Osmanlı Devleti'nin kurucusu kimdir?", opts: ["Orhan Gazi", "Osman Bey", "Ertuğrul Gazi", "Yıldırım Bayezid"], ans: 1 },
+            { cat: 'tarih', q: "Sakarya Meydan Muharebesi'nden sonra Mustafa Kemal Paşa'ya hangi unvan verilmiştir?", opts: ["Mareşal ve Gazi", "Başkomutan", "Vatan Şairi", "Serdar-ı Ekrem"], ans: 0 },
+            { cat: 'cografya', q: "Türkiye'nin yüzölçümü bakımından en büyük gölü hangisidir?", opts: ["Tuz Gölü", "Beyşehir Gölü", "Van Gölü", "Eğirdir Gölü"], ans: 2 },
+            { cat: 'cografya', q: "Türkiye'nin en yüksek dağı olan Ağrı Dağı hangi bölgemizdedir?", opts: ["Karadeniz", "Doğu Anadolu", "İç Anadolu", "Güneydoğu Anadolu"], ans: 1 },
+            { cat: 'cografya', q: "Fırat ve Dicle nehirleri hangi denize dökülür?", opts: ["Akdeniz", "Karadeniz", "Basra Körfezi", "Ege Denizi"], ans: 2 },
+            { cat: 'cografya', q: "Harput Kalesi ve Keban Barajı hangi ilimizde yer alır?", opts: ["Malatya", "Elazığ", "Tunceli", "Erzincan"], ans: 1 },
+            { cat: 'cografya', q: "Türkiye'nin en uzun kara sınırı hangi komşu ülkeyledir?", opts: ["Yunanistan", "İran", "Irak", "Suriye"], ans: 3 },
+            { cat: 'genel', q: "İstiklal Marşı'nın şairi kimdir?", opts: ["Namık Kemal", "Mehmet Akif Ersoy", "Ziya Gökalp", "Yahya Kemal"], ans: 1 },
+            { cat: 'genel', q: "Su deniz seviyesinde kaç santigrat derecede kaynar?", opts: ["90 °C", "95 °C", "100 °C", "110 °C"], ans: 2 },
+            { cat: 'genel', q: "Güneş sistemindeki en büyük gezegen hangisidir?", opts: ["Satürn", "Mars", "Jüpiter", "Neptün"], ans: 2 },
+            { cat: 'genel', q: "Periyodik tabloda 'Fe' simgesi hangi elementi temsil eder?", opts: ["Flor", "Demir", "Fosfor", "Gümüş"], ans: 1 },
+            { cat: 'genel', q: "İnsan vücudundaki en sert madde hangisidir?", opts: ["Uyluk kemiği", "Kafatası", "Diş minesi", "Kıkırdak"], ans: 2 },
+            { cat: 'spor', q: "2002 FIFA Dünya Kupası'nda Türkiye Milli Takımı kaçıncı olmuştur?", opts: ["2.", "3.", "4.", "5."], ans: 1 },
+            { cat: 'spor', q: "Bir futbol maçında bir takım sahaya en fazla kaç oyuncuyla çıkar?", opts: ["9", "10", "11", "12"], ans: 2 },
+            { cat: 'spor', q: "Basketbolda 3 sayı çizgisinin dışından atılan isabetli şut kaç puandır?", opts: ["1", "2", "3", "4"], ans: 2 },
+            { cat: 'spor', q: "Hababam Sınıfı serisinde 'Mahmut Hoca' karakterini kim canlandırmıştır?", opts: ["Kemal Sunal", "Münir Özkul", "Şener Şen", "Halit Akçatepe"], ans: 1 },
+            { cat: 'spor', q: "Olimpiyat halkaları kaç farklı renkten oluşur?", opts: ["4", "5", "6", "7"], ans: 1 }
+        ];
+
+        let cqMapType = 'turkey';
+        let cqMode = 'bot2';
+        let cqDiff = 'medium';
+        let cqTerritories = [];
+        let cqPlayers = [];
+        let cqTurnIndex = 0;
+        let cqActiveTargetId = null;
+        let cqCurrentQuestion = null;
+        let cqTimer = null;
+        let cqTimeLeft = 15;
+        let cqDoubleAttackActive = false;
+        let cqBotTimeout = null;
+        let usedQuestionIndices = [];
+
+        function openConquestModal() {
+            document.getElementById('conquestModal').style.display = 'flex';
+            backToConquestMenu();
+        }
+
+        function closeConquestModal() {
+            clearInterval(cqTimer);
+            clearTimeout(cqBotTimeout);
+            document.getElementById('conquestModal').style.display = 'none';
+        }
+
+        function backToConquestMenu() {
+            clearInterval(cqTimer);
+            clearTimeout(cqBotTimeout);
+            document.getElementById('conquestMenuScreen').style.display = 'block';
+            document.getElementById('conquestPlayScreen').style.display = 'none';
+        }
+
+        function setCqMap(type) {
+            cqMapType = type;
+            document.getElementById('cqMapTurkey').classList.toggle('active-amber', type === 'turkey');
+            document.getElementById('cqMapCastles').classList.toggle('active-amber', type === 'castles');
+        }
+
+        function setCqMode(mode) {
+            cqMode = mode;
+            document.getElementById('cqModeBot2').classList.toggle('active', mode === 'bot2');
+            document.getElementById('cqModeBot3').classList.toggle('active', mode === 'bot3');
+            document.getElementById('cqModePvp').classList.toggle('active', mode === 'pvp');
+            document.getElementById('cqDiffSection').style.display = mode === 'pvp' ? 'none' : 'block';
+        }
+
+        function setCqDiff(diff) {
+            cqDiff = diff;
+            document.getElementById('cqDiffLow').classList.toggle('active', diff === 'low');
+            document.getElementById('cqDiffMedium').classList.toggle('active', diff === 'medium');
+            document.getElementById('cqDiffHigh').classList.toggle('active', diff === 'high');
+        }
+
+        function buildMapData() {
+            if (cqMapType === 'turkey') {
+                return [
+                    { id: 0, name: "Marmara", neighbors: [1, 2, 4] },
+                    { id: 1, name: "Ege", neighbors: [0, 2, 3] },
+                    { id: 2, name: "İç Anadolu", neighbors: [0, 1, 3, 4, 5, 6] },
+                    { id: 3, name: "Akdeniz", neighbors: [1, 2, 6] },
+                    { id: 4, name: "Karadeniz", neighbors: [0, 2, 5] },
+                    { id: 5, name: "Doğu Anadolu", neighbors: [2, 4, 6] },
+                    { id: 6, name: "G.Doğu Anadolu", neighbors: [2, 3, 5] }
+                ];
+            } else {
+                const names = [
+                    "Kuzey Kalesi", "Batı Sınırı", "Orta Hisar", "Doğu Burcu",
+                    "Gümüş Vadi", "Altın Köprü", "Kartal Yuvası", "Demir Kapı",
+                    "Güney Limanı", "Kızıl Tepe", "Bozkır Ovası", "Sultan Sarayı"
+                ];
+                return names.map((name, idx) => {
+                    const row = Math.floor(idx / 4);
+                    const col = idx % 4;
+                    const neighbors = [];
+                    if (row > 0) neighbors.push((row - 1) * 4 + col);
+                    if (row < 2) neighbors.push((row + 1) * 4 + col);
+                    if (col > 0) neighbors.push(row * 4 + (col - 1));
+                    if (col < 3) neighbors.push(row * 4 + (col + 1));
+                    return { id: idx, name, neighbors };
+                });
+            }
+        }
+
+        function startConquestGame() {
+            clearInterval(cqTimer);
+            clearTimeout(cqBotTimeout);
+            document.getElementById('conquestMenuScreen').style.display = 'none';
+            document.getElementById('conquestPlayScreen').style.display = 'block';
+            document.getElementById('cqQuizBox').style.display = 'none';
+            usedQuestionIndices = [];
+
+            const baseMap = buildMapData();
+            cqTerritories = baseMap.map(t => ({ ...t, owner: 0, hp: 1, isCapital: false }));
+
+            if (cqMode === 'bot3') {
+                cqPlayers = [
+                    { id: 1, name: "Sen", isBot: false, color: "#10b981", alive: true, jokers: { j50: true, jTime: true, jDouble: true } },
+                    { id: 2, name: "Bot 1", isBot: true, color: "#f43f5e", alive: true, jokers: {} },
+                    { id: 3, name: "Bot 2", isBot: true, color: "#3b82f6", alive: true, jokers: {} }
+                ];
+                assignCapital(0, 1);
+                assignCapital(cqTerritories.length - 1, 2);
+                assignCapital(Math.floor(cqTerritories.length / 2), 3);
+            } else if (cqMode === 'pvp') {
+                cqPlayers = [
+                    { id: 1, name: "1. Oyuncu", isBot: false, color: "#10b981", alive: true, jokers: { j50: true, jTime: true, jDouble: true } },
+                    { id: 2, name: "2. Oyuncu", isBot: false, color: "#f43f5e", alive: true, jokers: { j50: true, jTime: true, jDouble: true } }
+                ];
+                assignCapital(0, 1);
+                assignCapital(cqTerritories.length - 1, 2);
+            } else {
+                cqPlayers = [
+                    { id: 1, name: "Sen", isBot: false, color: "#10b981", alive: true, jokers: { j50: true, jTime: true, jDouble: true } },
+                    { id: 2, name: "Yapay Zeka", isBot: true, color: "#f43f5e", alive: true, jokers: {} }
+                ];
+                assignCapital(0, 1);
+                assignCapital(cqTerritories.length - 1, 2);
+            }
+
+            cqTurnIndex = 0;
+            cqActiveTargetId = null;
+            updateConquestUI();
+        }
+
+        function assignCapital(tileIdx, playerId) {
+            cqTerritories[tileIdx].owner = playerId;
+            cqTerritories[tileIdx].isCapital = true;
+            cqTerritories[tileIdx].hp = 3;
+        }
+
+        function getAttackableTiles(playerId) {
+            const ownedIds = cqTerritories.filter(t => t.owner === playerId).map(t => t.id);
+            const targets = new Set();
+            ownedIds.forEach(oid => {
+                cqTerritories[oid].neighbors.forEach(nid => {
+                    if (cqTerritories[nid].owner !== playerId) targets.add(nid);
+                });
+            });
+            return Array.from(targets);
+        }
+
+        function updateConquestUI() {
+            const currentPlayer = cqPlayers[cqTurnIndex];
+            const attackable = currentPlayer && !currentPlayer.isBot && cqActiveTargetId === null
+                ? getAttackableTiles(currentPlayer.id)
+                : [];
+
+            const sb = document.getElementById('cqScoreboard');
+            sb.innerHTML = '';
+            cqPlayers.forEach((p, idx) => {
+                const count = cqTerritories.filter(t => t.owner === p.id).length;
+                const div = document.createElement('div');
+                div.className = 'player-pill' + (idx === cqTurnIndex && p.alive ? ' active-turn' : '') + (!p.alive ? ' eliminated' : '');
+                div.innerHTML = `<div style="color:${p.color}; font-weight:800;">${p.name}</div><div>Toprak: <strong>${count}</strong></div>`;
+                sb.appendChild(div);
+            });
+
+            const grid = document.getElementById('cqMapGrid');
+            grid.style.gridTemplateColumns = cqMapType === 'turkey' ? 'repeat(3, 1fr)' : 'repeat(4, 1fr)';
+            grid.innerHTML = '';
+
+            cqTerritories.forEach(tile => {
+                const div = document.createElement('div');
+                const isTarget = attackable.includes(tile.id);
+                div.className = `territory-tile owner-${tile.owner}` + (isTarget ? ' attackable' : '');
+
+                const ownerObj = cqPlayers.find(p => p.id === tile.owner);
+                const ownerLabel = ownerObj ? ownerObj.name : 'Tarafsız';
+                const capBadge = tile.isCapital ? `👑 (${tile.hp}❤️)` : '';
+
+                div.innerHTML = `
+                    <div class="tile-name">${tile.name}</div>
+                    <div class="tile-meta">${capBadge || ownerLabel}</div>
+                `;
+
+                if (isTarget) {
+                    div.onclick = () => initiateAttack(tile.id);
+                }
+                grid.appendChild(div);
+            });
+        }
+
+        function initiateAttack(targetId) {
+            if (cqActiveTargetId !== null) return;
+            cqActiveTargetId = targetId;
+            cqDoubleAttackActive = false;
+            updateConquestUI();
+
+            const targetTile = cqTerritories[targetId];
+            const currentPlayer = cqPlayers[cqTurnIndex];
+
+            document.getElementById('cqQuizBox').style.display = 'block';
+            document.getElementById('cqQuizTargetLabel').textContent = `Saldırı Hedefi: ${targetTile.name} ${targetTile.isCapital ? '(BAŞKENT)' : ''}`;
+            document.getElementById('cqStatusText').textContent = `${currentPlayer.name}, ${targetTile.name} bölgesini fethetmek için soruyu cevaplıyor...`;
+
+            document.getElementById('joker50').disabled = !currentPlayer.jokers.j50;
+            document.getElementById('jokerTime').disabled = !currentPlayer.jokers.jTime;
+            document.getElementById('jokerDouble').disabled = !currentPlayer.jokers.jDouble || !targetTile.isCapital;
+
+            pickNextQuestion();
+            startQuestionTimer();
+        }
+
+        function pickNextQuestion() {
+            const selectedCat = document.getElementById('cqCategorySelect').value;
+            let pool = questionBank
+                .map((item, idx) => ({ ...item, idx }))
+                .filter(item => (selectedCat === 'all' || item.cat === selectedCat) && !usedQuestionIndices.includes(item.idx));
+
+            if (pool.length === 0) {
+                usedQuestionIndices = [];
+                pool = questionBank
+                    .map((item, idx) => ({ ...item, idx }))
+                    .filter(item => selectedCat === 'all' || item.cat === selectedCat);
+            }
+
+            const chosen = pool[Math.floor(Math.random() * pool.length)];
+            usedQuestionIndices.push(chosen.idx);
+            cqCurrentQuestion = chosen;
+
+            document.getElementById('cqQuestionText').textContent = chosen.q;
+            const optsGrid = document.getElementById('cqOptionsGrid');
+            optsGrid.innerHTML = '';
+
+            chosen.opts.forEach((optText, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-opt-btn';
+                btn.textContent = `${['A', 'B', 'C', 'D'][i]}) ${optText}`;
+                btn.onclick = () => submitQuizAnswer(i, btn);
+                optsGrid.appendChild(btn);
+            });
+        }
+
+        function startQuestionTimer() {
+            clearInterval(cqTimer);
+            cqTimeLeft = 15;
+            document.getElementById('cqTimerText').textContent = `⏱ ${cqTimeLeft} sn`;
+            cqTimer = setInterval(() => {
+                cqTimeLeft--;
+                document.getElementById('cqTimerText').textContent = `⏱ ${cqTimeLeft} sn`;
+                if (cqTimeLeft <= 0) {
+                    clearInterval(cqTimer);
+                    submitQuizAnswer(-1, null);
+                }
+            }, 1000);
+        }
+
+        function useJoker50() {
+            const p = cqPlayers[cqTurnIndex];
+            if (!p.jokers.j50) return;
+            p.jokers.j50 = false;
+            document.getElementById('joker50').disabled = true;
+
+            const buttons = Array.from(document.querySelectorAll('.quiz-opt-btn'));
+            const wrongIndices = [0, 1, 2, 3].filter(i => i !== cqCurrentQuestion.ans);
+            wrongIndices.sort(() => Math.random() - 0.5);
+            wrongIndices.slice(0, 2).forEach(idx => {
+                buttons[idx].disabled = true;
+            });
+        }
+
+        function useJokerTime() {
+            const p = cqPlayers[cqTurnIndex];
+            if (!p.jokers.jTime) return;
+            p.jokers.jTime = false;
+            document.getElementById('jokerTime').disabled = true;
+            cqTimeLeft += 10;
+            document.getElementById('cqTimerText').textContent = `⏱ ${cqTimeLeft} sn`;
+        }
+
+        function useJokerDouble() {
+            const p = cqPlayers[cqTurnIndex];
+            if (!p.jokers.jDouble) return;
+            p.jokers.jDouble = false;
+            cqDoubleAttackActive = true;
+            document.getElementById('jokerDouble').disabled = true;
+            document.getElementById('cqStatusText').textContent = "⚔️ Çift Saldırı aktif! Doğru bilirsen başkente 2 hasar vereceksin.";
+        }
+
+        function submitQuizAnswer(selectedIdx, clickedBtn) {
+            clearInterval(cqTimer);
+            const buttons = Array.from(document.querySelectorAll('.quiz-opt-btn'));
+            buttons.forEach(b => b.disabled = true);
+
+            const isCorrect = selectedIdx === cqCurrentQuestion.ans;
+            if (buttons[cqCurrentQuestion.ans]) buttons[cqCurrentQuestion.ans].classList.add('correct');
+            if (!isCorrect && clickedBtn) clickedBtn.classList.add('wrong');
+
+            const attacker = cqPlayers[cqTurnIndex];
+            const target = cqTerritories[cqActiveTargetId];
+
+            if (isCorrect) {
+                playMoveSound(true);
+                applyConquestHit(attacker, target, cqDoubleAttackActive ? 2 : 1);
+            } else {
+                playMoveSound(false);
+                document.getElementById('cqStatusText').textContent = `${attacker.name} yanlış cevap verdi! Saldırı başarısız.`;
+            }
+
+            setTimeout(() => {
+                document.getElementById('cqQuizBox').style.display = 'none';
+                cqActiveTargetId = null;
+                if (!checkConquestWinner()) {
+                    advanceConquestTurn();
+                }
+            }, 1300);
+        }
+
+        function applyConquestHit(attacker, target, damage) {
+            if (target.isCapital) {
+                target.hp -= damage;
+                if (target.hp <= 0) {
+                    const defeatedOwnerId = target.owner;
+                    const defeatedPlayer = cqPlayers.find(p => p.id === defeatedOwnerId);
+                    if (defeatedPlayer) defeatedPlayer.alive = false;
+
+                    cqTerritories.forEach(t => {
+                        if (t.owner === defeatedOwnerId) {
+                            t.owner = attacker.id;
+                            t.isCapital = false;
+                            t.hp = 1;
+                        }
+                    });
+                    document.getElementById('cqStatusText').textContent = `🔥 ${attacker.name}, ${defeatedPlayer.name} başkentini düşürdü ve tüm topraklarını aldı!`;
+                } else {
+                    document.getElementById('cqStatusText').textContent = `💥 İsabet! ${target.name} başkentinin kalan canı: ${target.hp}`;
+                }
+            } else {
+                target.owner = attacker.id;
+                target.hp = 1;
+                document.getElementById('cqStatusText').textContent = `🚩 ${attacker.name}, ${target.name} bölgesini fethetti!`;
+            }
+            updateConquestUI();
+        }
+
+        function checkConquestWinner() {
+            const alivePlayers = cqPlayers.filter(p => p.alive);
+            const allOwnedByOne = cqTerritories.every(t => t.owner === cqTerritories[0].owner && t.owner !== 0);
+
+            if (alivePlayers.length === 1 || allOwnedByOne) {
+                const winner = alivePlayers[0];
+                document.getElementById('cqStatusText').textContent = `🏆 ZAFER! ${winner.name} tüm haritayı fethetti!`;
+                updateConquestUI();
+                return true;
+            }
+            return false;
+        }
+
+        function advanceConquestTurn() {
+            for (let i = 1; i <= cqPlayers.length; i++) {
+                const nextIdx = (cqTurnIndex + i) % cqPlayers.length;
+                if (cqPlayers[nextIdx].alive) {
+                    cqTurnIndex = nextIdx;
+                    break;
+                }
+            }
+
+            const activePlayer = cqPlayers[cqTurnIndex];
+            const possibleTargets = getAttackableTiles(activePlayer.id);
+
+            if (possibleTargets.length === 0) {
+                advanceConquestTurn();
+                return;
+            }
+
+            updateConquestUI();
+
+            if (activePlayer.isBot) {
+                document.getElementById('cqStatusText').textContent = `${activePlayer.name} saldırı hedefi seçiyor...`;
+                cqBotTimeout = setTimeout(() => runConquestBotTurn(activePlayer, possibleTargets), 900);
+            } else {
+                document.getElementById('cqStatusText').textContent = `Sıra: ${activePlayer.name} — Parlayan komşu bir toprağa saldır!`;
+            }
+        }
+
+        function runConquestBotTurn(bot, targets) {
+            const neutralTargets = targets.filter(id => cqTerritories[id].owner === 0);
+            const chosenId = neutralTargets.length > 0
+                ? neutralTargets[Math.floor(Math.random() * neutralTargets.length)]
+                : targets[Math.floor(Math.random() * targets.length)];
+
+            const targetTile = cqTerritories[chosenId];
+            const successRates = { low: 0.35, medium: 0.62, high: 0.85 };
+            const botKnows = Math.random() < successRates[cqDiff];
+
+            if (botKnows) {
+                playMoveSound(true);
+                applyConquestHit(bot, targetTile, 1);
+            } else {
+                playMoveSound(false);
+                document.getElementById('cqStatusText').textContent = `${bot.name}, ${targetTile.name} sorusunu bilemedi!`;
+            }
+
+            cqBotTimeout = setTimeout(() => {
+                if (!checkConquestWinner()) {
+                    advanceConquestTurn();
+                }
+            }, 1100);
+        }
+
+        /* ========================================================= */
+        /* 3. SOS ARENA OYUN MOTORU                                  */
+        /* ========================================================= */
+        let size = 5;
+        let board = [];
+        let cellOwners = [];
+        let userLetter = 'S';
+        let botLetter = 'O';
+        let currentLetter = 'S';
+        let turn = 1;
+        let scores = { 1: 0, 2: 0 };
+        let gameMode = 'bot';
+        let difficulty = 'medium';
+        let aiTimer = null;
+
+        function openSosModal() {
+            document.getElementById('sosModal').style.display = 'flex';
+            backToMenu();
+        }
+
+        function closeSosModal() {
+            clearTimeout(aiTimer);
+            document.getElementById('sosModal').style.display = 'none';
+        }
+
+        function backToMenu() {
+            clearTimeout(aiTimer);
+            document.getElementById('sosMenuScreen').style.display = 'block';
+            document.getElementById('sosPlayScreen').style.display = 'none';
+        }
+
+        function setPreferredLetter(letter) {
+            userLetter = letter;
+            botLetter = letter === 'O' ? 'S' : 'O';
+            document.getElementById('prefS').classList.toggle('active-green', letter === 'S');
+            document.getElementById('prefO').classList.toggle('active-green', letter === 'O');
+        }
+
+        function setGameMode(mode) {
+            gameMode = mode;
+            document.getElementById('modeBot').classList.toggle('active', mode === 'bot');
+            document.getElementById('modePvp').classList.toggle('active', mode === 'pvp');
+            document.getElementById('difficultySection').style.display = mode === 'bot' ? 'block' : 'none';
+        }
+
+        function setDifficulty(diff) {
+            difficulty = diff;
+            document.getElementById('diffLow').classList.toggle('active', diff === 'low');
+            document.getElementById('diffMedium').classList.toggle('active', diff === 'medium');
+            document.getElementById('diffHigh').classList.toggle('active', diff === 'high');
+        }
+
+        function setBoardSize(newSize) {
+            size = newSize;
+            [5, 7, 9].forEach(s => {
+                document.getElementById(`size${s}`).classList.toggle('active', s === newSize);
+            });
+        }
+
+        function startGameFromMenu() {
+            document.getElementById('sosMenuScreen').style.display = 'none';
+            document.getElementById('sosPlayScreen').style.display = 'block';
+            initSos();
+        }
+
+        function selectLetter(letter) {
+            if (gameMode === 'bot' && letter !== userLetter) return;
+            currentLetter = letter;
+            updateLetterButtons();
+        }
+
+        function updateLetterButtons() {
+            const btnS = document.getElementById('btnS');
+            const btnO = document.getElementById('btnO');
+            btnS.classList.toggle('active', currentLetter === 'S');
+            btnO.classList.toggle('active', currentLetter === 'O');
+
+            if (gameMode === 'bot') {
+                btnS.classList.toggle('locked', userLetter !== 'S');
+                btnO.classList.toggle('locked', userLetter !== 'O');
+            } else {
+                btnS.classList.remove('locked');
+                btnO.classList.remove('locked');
+            }
+        }
+
+        function initSos() {
+            clearTimeout(aiTimer);
+            board = Array.from({ length: size }, () => Array(size).fill(''));
+            cellOwners = Array.from({ length: size }, () => Array(size).fill(0));
+            turn = 1;
+            scores = { 1: 0, 2: 0 };
+            currentLetter = userLetter;
+            updateLetterButtons();
+
+            const diffLabels = { low: 'Düşük', medium: 'Orta', high: 'Yüksek' };
+            document.getElementById('p1Label').textContent = gameMode === 'bot' ? `Sen (${userLetter})` : '1. Oyuncu';
+            document.getElementById('p2Label').textContent = gameMode === 'bot'
+                ? `Bot (${botLetter} · ${diffLabels[difficulty]})`
+                : '2. Oyuncu';
+            document.getElementById('sosStatus').textContent = '';
+            updateHud();
+            renderBoard();
+        }
+
+        function renderBoard() {
+            const container = document.getElementById('sosBoard');
+            container.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+            container.innerHTML = '';
+
+            const fontSize = size === 5 ? '1.4rem' : (size === 7 ? '1.1rem' : '0.9rem');
+
+            for (let r = 0; r < size; r++) {
+                for (let c = 0; c < size; c++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'sos-cell';
+                    cell.style.fontSize = fontSize;
+                    if (cellOwners[r][c] === 1) cell.classList.add('highlight-p1');
+                    if (cellOwners[r][c] === 2) cell.classList.add('highlight-p2');
+                    cell.textContent = board[r][c];
+                    cell.onclick = () => {
+                        if (gameMode === 'bot' && turn === 2) return;
+                        const letterToPlace = gameMode === 'bot' ? userLetter : currentLetter;
+                        handleMove(r, c, letterToPlace);
+                    };
+                    container.appendChild(cell);
+                }
+            }
+        }
+
+        function handleMove(r, c, letter) {
+            if (board[r][c] !== '' || isBoardFull()) return;
+            board[r][c] = letter;
+            const formedLines = getSOSLinesAt(board, r, c);
+
+            if (formedLines.length > 0) {
+                scores[turn] += formedLines.length;
+                formedLines.forEach(line => {
+                    line.forEach(([lr, lc]) => {
+                        cellOwners[lr][lc] = turn;
+                    });
+                });
+                playMoveSound(true);
+            } else {
+                playMoveSound(false);
+                turn = turn === 1 ? 2 : 1;
+            }
+
+            updateHud();
+            renderBoard();
+            checkGameOver();
+
+            if (!isBoardFull() && gameMode === 'bot' && turn === 2) {
+                aiTimer = setTimeout(makeAiMove, 450);
+            }
+        }
+
+        function makeAiMove() {
+            const emptyCells = [];
+            for (let r = 0; r < size; r++) {
+                for (let c = 0; c < size; c++) {
+                    if (board[r][c] === '') emptyCells.push([r, c]);
+                }
+            }
+            if (emptyCells.length === 0) return;
+
+            if (difficulty === 'low') {
+                const [r, c] = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+                handleMove(r, c, botLetter);
+                return;
+            }
+
+            let bestScoringMove = null;
+            let maxGain = 0;
+
+            for (const [r, c] of emptyCells) {
+                board[r][c] = botLetter;
+                const gain = getSOSLinesAt(board, r, c).length;
+                board[r][c] = '';
+                if (gain > maxGain) {
+                    maxGain = gain;
+                    bestScoringMove = { r, c, letter: botLetter };
+                }
+            }
+
+            if (bestScoringMove) {
+                handleMove(bestScoringMove.r, bestScoringMove.c, bestScoringMove.letter);
+                return;
+            }
+
+            if (difficulty === 'high') {
+                const safeMoves = [];
+                for (const [r, c] of emptyCells) {
+                    board[r][c] = botLetter;
+                    const givesSos = doesBoardHaveAnyPossibleSos(board);
+                    board[r][c] = '';
+                    if (!givesSos) safeMoves.push({ r, c, letter: botLetter });
+                }
+                if (safeMoves.length > 0) {
+                    const pick = safeMoves[Math.floor(Math.random() * safeMoves.length)];
+                    handleMove(pick.r, pick.c, pick.letter);
+                    return;
+                }
+            }
+
+            const [r, c] = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+            handleMove(r, c, botLetter);
+        }
+
+        function doesBoardHaveAnyPossibleSos(grid) {
+            for (let r = 0; r < size; r++) {
+                for (let c = 0; c < size; c++) {
+                    if (grid[r][c] === '') {
+                        for (const letter of ['S', 'O']) {
+                            grid[r][c] = letter;
+                            const found = getSOSLinesAt(grid, r, c).length > 0;
+                            grid[r][c] = '';
+                            if (found) return true;
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+
+        function getSOSLinesAt(grid, r, c) {
+            const lines = [];
+            const dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
+            const get = (row, col) => (row >= 0 && row < size && col >= 0 && col < size) ? grid[row][col] : '';
+
+            for (const [dr, dc] of dirs) {
+                if (grid[r][c] === 'O') {
+                    if (get(r - dr, c - dc) === 'S' && get(r + dr, c + dc) === 'S') {
+                        lines.push([[r - dr, c - dc], [r, c], [r + dr, c + dc]]);
+                    }
+                } else if (grid[r][c] === 'S') {
+                    if (get(r + dr, c + dc) === 'O' && get(r + 2 * dr, c + 2 * dc) === 'S') {
+                        lines.push([[r, c], [r + dr, c + dc], [r + 2 * dr, c + 2 * dc]]);
+                    }
+                    if (get(r - dr, c - dc) === 'O' && get(r - 2 * dr, c - 2 * dc) === 'S') {
+                        lines.push([[r, c], [r - dr, c - dc], [r - 2 * dr, c - 2 * dc]]);
+                    }
+                }
+            }
+            return lines;
+        }
+
+        function isBoardFull() {
+            return board.every(row => row.every(cell => cell !== ''));
+        }
+
+        function checkGameOver() {
+            if (!isBoardFull()) return;
+            const statusEl = document.getElementById('sosStatus');
+            if (scores[1] > scores[2]) {
+                statusEl.textContent = gameMode === 'bot'
+                    ? `Tebrikler, ${scores[1]} - ${scores[2]} kazandın!`
+                    : `1. Oyuncu ${scores[1]} - ${scores[2]} kazandı!`;
+            } else if (scores[2] > scores[1]) {
+                statusEl.textContent = gameMode === 'bot'
+                    ? `Yapay zeka ${scores[2]} - ${scores[1]} kazandı!`
+                    : `2. Oyuncu ${scores[2]} - ${scores[1]} kazandı!`;
+            } else {
+                statusEl.textContent = `Oyun berabere bitti (${scores[1]} - ${scores[2]})!`;
+            }
+        }
+
+        function updateHud() {
+            const activeName = gameMode === 'bot'
+                ? (turn === 1 ? `Sen (${userLetter})` : `Yapay Zeka (${botLetter})`)
+                : `${turn}. Oyuncu`;
+            document.getElementById('turnText').innerHTML = `Sıra: <strong>${activeName}</strong>`;
+            document.getElementById('score1').textContent = scores[1];
+            document.getElementById('score2').textContent = scores[2];
+        }
+    </script>
+</body>
+</html>
